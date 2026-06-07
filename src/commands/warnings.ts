@@ -30,7 +30,7 @@ export const warningsCommand: Command = {
     const warnings = await getUserWarnings(target.id);
 
     const embed = new EmbedBuilder()
-      .setTitle(`⚠ Warnings for ${target.user.tag}`)
+      .setTitle(`⚠ Warnings for ${target.displayName}`)
       .setDescription(
         warnings.length === 0
           ? "No warnings found."

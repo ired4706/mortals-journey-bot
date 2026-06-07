@@ -8,14 +8,12 @@ export const timeoutCommand: Command = {
   data: new SlashCommandBuilder()
     .setName("timeout")
     .setDescription("Timeout a member")
-
     .addUserOption((option) =>
       option
         .setName("user")
         .setDescription("Member to timeout")
         .setRequired(true),
     )
-
     .addIntegerOption((option) =>
       option
         .setName("duration")
@@ -24,7 +22,6 @@ export const timeoutCommand: Command = {
         .setMinValue(1)
         .setMaxValue(10080),
     )
-
     .addStringOption((option) =>
       option
         .setName("reason")
@@ -34,9 +31,7 @@ export const timeoutCommand: Command = {
 
   async execute(interaction: ChatInputCommandInteraction) {
     const target = interaction.options.getMember("user") as GuildMember | null;
-
     const duration = interaction.options.getInteger("duration", true);
-
     const reason =
       interaction.options.getString("reason") ?? "No reason provided";
 

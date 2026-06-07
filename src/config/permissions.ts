@@ -6,18 +6,22 @@ export const STAFF_ROLES = {
 };
 
 export const COMMAND_PERMISSIONS = {
+  avatar: [],
+  balance: [],
   clear: [
     STAFF_ROLES.LAO_TO,
     STAFF_ROLES.CHUONG_MON,
     STAFF_ROLES.TRUONG_LAO,
     STAFF_ROLES.DAI_PHU_HAO,
   ],
-
+  leaderboard: [],
+  ping: [],
+  rank: [],
+  roleinfo: [],
+  serverinfo: [],
   timeout: [STAFF_ROLES.LAO_TO, STAFF_ROLES.CHUONG_MON, STAFF_ROLES.TRUONG_LAO],
-
-  warn: [STAFF_ROLES.LAO_TO, STAFF_ROLES.CHUONG_MON],
-
-  warnings: [STAFF_ROLES.LAO_TO, STAFF_ROLES.CHUONG_MON],
-
   unwarn: [STAFF_ROLES.LAO_TO, STAFF_ROLES.CHUONG_MON],
+  userinfo: [],
+  warn: [STAFF_ROLES.LAO_TO, STAFF_ROLES.CHUONG_MON],
+  warnings: [STAFF_ROLES.LAO_TO, STAFF_ROLES.CHUONG_MON],
 };
