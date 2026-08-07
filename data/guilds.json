@@ -1,0 +1,13 @@
+{
+  "532574059838439476": {
+    "guildId": "532574059838439476",
+    "prefix": "!",
+    "autoRoleIds": [],
+    "modRoleIds": [],
+    "autoModEnabled": false,
+    "autoModSpamThreshold": 5,
+    "reactionRoles": [],
+    "createdAt": "2026-06-05T01:32:30.817Z",
+    "updatedAt": "2026-06-05T01:32:30.817Z"
+  }
+}

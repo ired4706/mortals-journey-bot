@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "maintenanceMode": false,
+  "defaultXpPerMessage": 15,
+  "defaultXpCooldown": 60,
+  "maxWarningsBeforeAction": 3
+}

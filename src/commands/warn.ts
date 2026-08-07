@@ -36,6 +36,7 @@ export const warnCommand: Command = {
     }
 
     await createWarning({
+      guildId: interaction.guild!.id,
       userId: target.id,
       moderatorId: interaction.user.id,
       reason,

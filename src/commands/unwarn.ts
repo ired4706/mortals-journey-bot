@@ -15,7 +15,7 @@ export const unwarnCommand: Command = {
     ),
 
   async execute(interaction: ChatInputCommandInteraction) {
-    const warningId = interaction.options.getString("id", true);
+    const warningId = Number(interaction.options.getString("id", true));
 
     const removed = await removeWarning(warningId);
 

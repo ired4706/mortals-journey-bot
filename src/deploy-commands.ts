@@ -1,49 +1,68 @@
-import "dotenv/config";
-import { REST, Routes } from "discord.js";
-import { loadCommands } from "./utils/loadCommands.js";
+import { REST, Routes } from 'discord.js';
+import fs from 'fs';
+import path from 'path';
+import { config } from '@/config';
+import { Command } from '@/types';
+import { isHotReloadEnabled, loadModule, logger, resolveSourceDir } from '@/utils';
 
-const rest = new REST({ version: "10" }).setToken(process.env.DISCORD_TOKEN!);
+type CommandModule = { default?: Command; command?: Command };
 
-async function deployCommands() {
-  try {
-    const commands = await loadCommands();
-    
-    const uniqueCommands = new Map();
+function normalizeCommand(mod: CommandModule, folderCategory: string): Command | undefined {
+  const command = mod.default ?? mod.command;
+  if (!command?.data) return undefined;
 
-    for (const command of commands.values()) {
-      uniqueCommands.set(command.data.name, command);
-    }
+  if (!command.category) {
+    command.category = folderCategory;
+  }
 
-    const commandData = [];
+  return command;
+}
 
-    for (const command of uniqueCommands.values()) {
-      const baseCommand = command.data.toJSON();
+/**
+ * Deploy slash commands to Discord.
+ * Uses GUILD_ID for fast guild-scoped deployment during development.
+ * Omit GUILD_ID to register globally (can take up to an hour).
+ */
+async function deployCommands(): Promise<void> {
+  const commands: Command[] = [];
+  const commandsPath = resolveSourceDir('commands');
+  const categories = fs
+    .readdirSync(commandsPath, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name);
 
-      commandData.push(baseCommand);
+  for (const category of categories) {
+    const categoryPath = path.join(commandsPath, category);
+    const files = fs
+      .readdirSync(categoryPath)
+      .filter((f) => (f.endsWith('.ts') || f.endsWith('.js')) && !f.startsWith('.'));
 
-      if (command.aliases) {
-        for (const alias of command.aliases) {
-          commandData.push({
-            ...baseCommand,
+    for (const file of files) {
+      const filePath = path.join(categoryPath, file);
+      const imported = await loadModule<CommandModule>(filePath, { hot: isHotReloadEnabled() });
+      const command = normalizeCommand(imported, category);
 
-            name: alias,
-          });
-        }
+      if (command?.data) {
+        commands.push(command);
       }
     }
+  }
 
-    await rest.put(
-      Routes.applicationGuildCommands(
-        process.env.CLIENT_ID!,
-        process.env.GUILD_ID!,
-      ),
-      {
-        body: commandData,
-      },
-    );
-  } catch (error) {
-    console.error(error);
+  const rest = new REST({ version: '10' }).setToken(config.token);
+  const body = commands.map((cmd) => cmd.data.toJSON());
+
+  logger.info(`Deploying ${body.length} slash command(s)...`);
+
+  if (config.guildId) {
+    await rest.put(Routes.applicationGuildCommands(config.clientId, config.guildId), { body });
+    logger.info(`Guild commands deployed to ${config.guildId}`);
+  } else {
+    await rest.put(Routes.applicationCommands(config.clientId), { body });
+    logger.info('Global commands deployed');
   }
 }
 
-deployCommands();
+deployCommands().catch((error) => {
+  logger.error('Command deployment failed:', error);
+  process.exit(1);
+});

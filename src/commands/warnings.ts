@@ -27,7 +27,7 @@ export const warningsCommand: Command = {
       return;
     }
 
-    const warnings = await getUserWarnings(target.id);
+    const warnings = await getUserWarnings(interaction.guild!.id, target.id);
 
     const embed = new EmbedBuilder()
       .setTitle(`⚠ Warnings for ${target.displayName}`)
@@ -39,9 +39,9 @@ export const warningsCommand: Command = {
                 (warning: any, index: number) =>
                   `${index + 1}. ${warning.reason}\n
                 ID: ${warning.id}\n
-                Moderator: <@${warning.moderatorId}>\n
+                Moderator: <@${warning.moderator_id}>\n
                 Date: <t:${Math.floor(
-                  new Date(warning.createdAt).getTime() / 1000,
+                  new Date(warning.created_at / 1000).getTime() / 1000,
                 )}:R>`,
               )
               .join("\n\n"),

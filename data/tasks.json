@@ -1,0 +1,28 @@
+{
+  "daily_greeting": {
+    "id": "daily_greeting",
+    "name": "Daily Greeting",
+    "description": "Say hello in the general chat today.",
+    "type": "daily",
+    "xpReward": 30,
+    "coinReward": 15,
+    "requirement": {
+      "type": "messages",
+      "count": 1
+    },
+    "active": true
+  },
+  "path_of_cultivation": {
+    "id": "path_of_cultivation",
+    "name": "Path of Cultivation",
+    "description": "Reach level 5 on your profile.",
+    "type": "story",
+    "xpReward": 100,
+    "coinReward": 50,
+    "requirement": {
+      "type": "custom",
+      "count": 5
+    },
+    "active": true
+  }
+}

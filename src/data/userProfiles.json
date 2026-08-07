@@ -1,19 +1,19 @@
 [
   {
     "userId": "1474346830048395378",
-    "messageCount": 84,
-    "exp": 107,
+    "messageCount": 91,
+    "exp": 126,
     "level": 2,
-    "lastExpAt": 1780854368181,
-    "spiritStones": 57
+    "lastExpAt": 1782489120383,
+    "spiritStones": 63
   },
   {
     "userId": "866215541496610846",
-    "messageCount": 27,
-    "exp": 85,
+    "messageCount": 28,
+    "exp": 95,
     "level": 1,
-    "lastExpAt": 1780854505371,
-    "spiritStones": 20
+    "lastExpAt": 1780854963533,
+    "spiritStones": 23
   },
   {
     "userId": "389663386712932353",
@@ -25,11 +25,11 @@
   },
   {
     "userId": "447594823537655808",
-    "messageCount": 5,
-    "exp": 23,
+    "messageCount": 8,
+    "exp": 38,
     "level": 1,
-    "lastExpAt": 1780852552808,
-    "spiritStones": 4
+    "lastExpAt": 1782491776716,
+    "spiritStones": 9
   },
   {
     "userId": "719217754736951386",
@@ -38,5 +38,37 @@
     "level": 1,
     "lastExpAt": 1780854488461,
     "spiritStones": 12
+  },
+  {
+    "userId": "504705413682298891",
+    "messageCount": 26,
+    "exp": 74,
+    "level": 1,
+    "lastExpAt": 1782493504163,
+    "spiritStones": 18
+  },
+  {
+    "userId": "397226790709624834",
+    "messageCount": 1,
+    "exp": 10,
+    "level": 1,
+    "lastExpAt": 1782489691225,
+    "spiritStones": 3
+  },
+  {
+    "userId": "695928057277710391",
+    "messageCount": 5,
+    "exp": 24,
+    "level": 1,
+    "lastExpAt": 1782492957084,
+    "spiritStones": 7
+  },
+  {
+    "userId": "983697378693480498",
+    "messageCount": 26,
+    "exp": 0,
+    "level": 2,
+    "lastExpAt": 1782493492324,
+    "spiritStones": 30
   }
 ]

@@ -1,29 +1,57 @@
-import {
-  readFile,
-  writeFile,
-} from 'node:fs/promises';
+import { db } from "./database.js";
 
-const WARNING_FILE =
-  './src/data/warnings.json';
+export async function getWarnings(guildId: string, userId?: string) {
+  if (userId) {
+    return await db.all(
+      `
+      SELECT *
+      FROM warnings
+      WHERE guild_id = ?
+        AND user_id = ?
+      ORDER BY created_at DESC
+      `,
+      [guildId, userId],
+    );
+  }
 
-export async function getWarnings() {
-  const data = await readFile(
-    WARNING_FILE,
-    'utf-8',
+  return await db.all(
+    `
+    SELECT *
+    FROM warnings
+    WHERE guild_id = ?
+    ORDER BY created_at DESC
+    `,
+    [guildId],
   );
-
-  return JSON.parse(data);
 }
 
-export async function saveWarnings(
-  warnings: unknown[],
+export async function createWarning(
+  guildId: string,
+  userId: string,
+  moderatorId: string,
+  reason: string,
 ) {
-  await writeFile(
-    WARNING_FILE,
-    JSON.stringify(
-      warnings,
-      null,
-      2,
-    ),
+  await db.run(
+    `
+    INSERT INTO warnings (
+      guild_id,
+      user_id,
+      moderator_id,
+      reason,
+      created_at
+    )
+    VALUES (?, ?, ?, ?, ?)
+    `,
+    [guildId, userId, moderatorId, reason, Date.now()],
+  );
+}
+
+export async function deleteWarning(warningId: number) {
+  await db.run(
+    `
+    DELETE FROM warnings
+    WHERE id = ?
+    `,
+    [warningId],
   );
 }

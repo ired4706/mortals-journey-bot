@@ -1,40 +1,46 @@
-import "dotenv/config";
-import { Client, GatewayIntentBits, Events } from "discord.js";
-import { loadCommands } from "./utils/loadCommands.js";
-import { createInteractionEvent } from "./events/interactionCreate.js";
-import { createMessageCreateEvent } from "./events/messageCreate.js";
-import { createGuildMemberUpdateEvent } from "./events/guildMemberUpdate.js";
-import { logger } from "./utils/logger.js";
+import { GatewayIntentBits, Partials } from 'discord.js';
+import { Client } from '@/config/client';
+import { config } from '@/config';
+import { loadCommands, loadEvents, loadInteractions } from '@/handlers';
+import { storage } from '@/storage';
+import { registerDefaultJobs, scheduler } from '@/schedulers';
+import { logger } from '@/utils';
 
-const client = new Client({
-  intents: [
-    GatewayIntentBits.Guilds,
-    GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.MessageContent,
-    GatewayIntentBits.GuildMembers,
-  ],
-});
+async function main(): Promise<void> {
+  logger.setLevel(config.logLevel);
 
-const commands = await loadCommands();
+  const client = new Client({
+    intents: [
+      GatewayIntentBits.Guilds,
+      GatewayIntentBits.GuildMembers,
+      GatewayIntentBits.GuildMessages,
+      GatewayIntentBits.GuildMessageReactions,
+      GatewayIntentBits.MessageContent,
+      GatewayIntentBits.GuildModeration,
+    ],
+    partials: [Partials.Message, Partials.Channel, Partials.Reaction],
+  });
 
-const interactionCreateEvent = createInteractionEvent(commands);
-const messageCreateEvent = createMessageCreateEvent();
-const guildMemberUpdateEvent = createGuildMemberUpdateEvent();
+  await loadCommands(client);
+  await loadEvents(client);
+  await loadInteractions();
+  registerDefaultJobs();
 
-client.once("clientReady", (client) => {
-  logger.info(`Logged in as ${client.user?.tag}`);
-});
+  await client.login(config.token);
 
-client.on(Events.InteractionCreate, interactionCreateEvent.execute);
-client.on(Events.MessageCreate, messageCreateEvent.execute);
-client.on(Events.GuildMemberUpdate, guildMemberUpdateEvent.execute);
+  const shutdown = async (signal: string): Promise<void> => {
+    logger.info(`${signal} received — shutting down...`);
+    scheduler.stopAll();
+    await storage.flush();
+    client.destroy();
+    process.exit(0);
+  };
 
-client.login(process.env.DISCORD_TOKEN);
+  process.on('SIGINT', () => void shutdown('SIGINT'));
+  process.on('SIGTERM', () => void shutdown('SIGTERM'));
+}
 
-process.on("unhandledRejection", (error) => {
-  logger.error("Unhandled rejection", error);
-});
-
-process.on("uncaughtException", (error) => {
-  logger.error("Uncaught exception", error);
+main().catch((error) => {
+  logger.error('Fatal startup error:', error);
+  process.exit(1);
 });
